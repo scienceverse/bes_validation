@@ -11,7 +11,10 @@
 #   Rscript code/run_metacheck.R                 # the whole corpus
 #   Rscript code/run_metacheck.R --first 30 --out E:/bes_validation_run/test_first30_chain
 #   Rscript code/run_metacheck.R --only <paper_id> --out E:/bes_validation_run/test_one
-# Optional: --workers N (papers at the same time, default 5).
+# Optional: --max-file-size MB (largest file for reproducibility_check, default 300);
+# --check-max-file-size MB (largest file for data_check and code_check, default 100);
+# --workers N (papers at the same time, default 5); --save FILE, where a run
+# of the whole corpus copies its result (default data/metacheck_results.rds).
 #
 # RERUNNING SOME PAPERS: with --ids FILE (one paper id per line) and --base DIR (the folder
 # of the earlier run), only those papers run, in the --out folder, and the result file holds
@@ -53,12 +56,20 @@ repro_install <- as.integer(arg_value("--install-timeout", 1200))
 # Whether scripts may use the internet during the run (metacheck's `internet`), within
 # the same file-size limits as the deposit's files. Off by default: the code is not ours.
 repro_internet <- tolower(arg_value("--internet", "false")) %in% c("true", "yes", "1")
-# The largest single file downloaded, in MB (metacheck's default is 100): a script
-# that needs a larger file is not tried (outcome not_downloaded).
+# The largest single file reproducibility_check downloads, in MB (metacheck's default is
+# 100): a script that needs a larger file is not tried (outcome not_downloaded).
 max_file_mb <- as.numeric(arg_value("--max-file-size", 300))
+# The largest single file data_check and code_check download, in MB. The main run used
+# metacheck's default of 100 for these two modules, and only reproducibility_check had a
+# larger limit; with one limit for all modules, data_check read files of up to 1000 MB,
+# one paper's took 16 GB of memory, and another paper downloaded 30 GB (2026-11-19).
+check_file_mb <- as.numeric(arg_value("--check-max-file-size", 100))
 out_dir <- arg_value("--out", "E:/bes_validation_run/final")
 ids_file <- arg_value("--ids", NA)
 base_dir <- arg_value("--base", NA)
+# Where a run of the whole corpus copies its result file; another name keeps the
+# results the manuscript reads.
+save_file <- arg_value("--save", "data/metacheck_results.rds")
 
 CACHE_ROOT <- "E:/"
 CACHE_CHECK <- file.path(CACHE_ROOT, ".metacheck_repo_cache")
@@ -90,7 +101,10 @@ RUN_LAST <- c("10_1111_1365_2664_13374", "10_1111_2041_210x_12774",
 # over a day. Its files are listed and classified by name, and nothing is fetched or
 # read. max_files_per_repo does not prevent this: for files inside an archive, only the
 # download budget applies. 27 other repositories over 1000 files are read in full.
-NO_DOWNLOAD <- "10_1111_1365_2664_14383"
+# 10.1111/2041-210X.13798 (GitHub trichl/WildFiOpenSource, firmware and the ESP32 software
+# kit): reproducibility_check copied the repository into the temporary folder, which grew
+# past 11.7 GB at 2 GB a minute until the paper was stopped (2026-11-21, metacheck 08c71711).
+NO_DOWNLOAD <- c("10_1111_1365_2664_14383", "10_1111_2041_210x_13798")
 # Pairs of papers citing the same repository never run together, so they cannot
 # write the same download at once.
 SAME_REPOSITORY <- list(
@@ -145,9 +159,9 @@ run_paper <- function(id, paper_file, budget_mb, no_download, final_attempt, cfg
   mo <- readRDS(paper_file) |>
     run("repo_check", osf_license = TRUE, cache = TRUE, skip_on_api_limit = FALSE) |>
     run("data_check", manifest = cfg$manifest_dir, cache = TRUE, skip_on_api_limit = FALSE,
-        max_file_size = cfg$max_file_mb, max_download_size = budget_mb, download = download_data) |>
+        max_file_size = cfg$check_file_mb, max_download_size = budget_mb, download = download_data) |>
     run("code_check", manifest = cfg$manifest_dir, cache = TRUE, skip_on_api_limit = FALSE,
-        max_file_size = cfg$max_file_mb, max_download_size = budget_mb, download = !no_download) |>
+        max_file_size = cfg$check_file_mb, max_download_size = budget_mb, download = !no_download) |>
     run("open_practices") |>
     run(cfg$oddpub_module) |>
     run("reproducibility_check", execute = TRUE, sandbox = "docker", install_missing = TRUE,
@@ -398,7 +412,7 @@ for (d in c("papers", "previews", "manifests", "logs", "timing", "stage")) {
 }
 out_dir <- normalizePath(out_dir, winslash = "/")
 cfg <- list(cache_root = CACHE_ROOT, out_dir = out_dir, limits = limits, repro_timeout = repro_timeout, repro_total = repro_total, repro_install = repro_install, repro_internet = repro_internet,
-            max_file_mb = max_file_mb,
+            max_file_mb = max_file_mb, check_file_mb = check_file_mb,
             manifest_dir = file.path(out_dir, "manifests"),
             oddpub_module = normalizePath("code/modules/oddpub.R", winslash = "/"))
 
@@ -410,7 +424,7 @@ run_info <- list(
   r_version = R.version.string,
   docker_images = grep("metacheck_(r_large|py_small|py_large)", images, value = TRUE),
   settings = list(budget_mb = BUDGET_MB, big_budget = BIG_BUDGET, no_download = NO_DOWNLOAD,
-                  timeout = repro_timeout, total_timeout = repro_total, install_timeout = repro_install, internet = repro_internet, max_file_mb = max_file_mb,
+                  timeout = repro_timeout, total_timeout = repro_total, install_timeout = repro_install, internet = repro_internet, max_file_mb = max_file_mb, check_file_mb = check_file_mb,
                   workers = n_workers, limits = limits))
 info_file <- file.path(out_dir, "run_info.rds")
 if (file.exists(info_file)) {
@@ -461,7 +475,7 @@ result_file <- file.path(out_dir, "metacheck_results.rds")
 combine_results(paper_files[file.exists(paper_files)], result_file, run_info)
 status("Saved %s (%.1f MB).", result_file, file.size(result_file) / 1e6)
 if (is.na(first_n) && is.na(only_id) && (is.na(ids_file) || !is.na(base_dir))) {
-  file.copy(result_file, "data/metacheck_results.rds", overwrite = TRUE)
-  status("Copied to data/metacheck_results.rds.")
+  file.copy(result_file, save_file, overwrite = TRUE)
+  status("Copied to %s.", save_file)
 }
 status("Done.")
