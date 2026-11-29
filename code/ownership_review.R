@@ -88,7 +88,7 @@ notes_right <- c(
   "207" = "right: the deposit belongs to the authors' earlier Ecology Letters paper",
   "33" = "right: the deposit belongs to the first author's earlier Ecology paper",
   "230" = "right: the deposit belongs to the first author's earlier Ecology paper",
-  "142" = "right: the XML is the right article; data/bes.rds holds another article's PDF under this DOI")
+  "142" = "right: the XML is the right article; data/bes.rds held another article's PDF under this DOI until 29 November 2026")
 
 out <- data.frame(i = R$i, group = R$group, version = R$version, paper_id = R$paper_id, repo_url = R$repo_url,
                   source = R$source, ownership = R$ownership, ownership_reason = R$ownership_reason,
