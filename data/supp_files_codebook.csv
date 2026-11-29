@@ -1,0 +1,5 @@
+"variable_name","label","values","missing_values","question"
+"doi","DOI of the paper","","empty cell or NA",""
+"file","Name of a supplementary file that the paper's Wiley XML names (supportingInformation)","","empty cell or NA",""
+"kind","Extension of the file, in lower case","","empty cell or NA",""
+"download","Whether the file can hold data or code, and so was downloaded (Word and PDF appendices, images, video and slides were not)","FALSE; TRUE","empty cell or NA",""

@@ -1,0 +1,7 @@
+"variable_name","label","values","missing_values","question"
+"doi","DOI of the paper","","empty cell or NA",""
+"file","Name of the supplementary file asked for","","empty cell or NA",""
+"result","ok (the file was saved), or what happened instead","arrived, but not the file asked for: fec14307-sup-0001-supinfo.zip; arrived, but not the file asked for: mee313364-sup-0003-figs3.jpeg; mee313364-sup-0005-supinfo1.docx; mee313364-sup-0006-supinfo2.zip; mee313364-sup-0004-figs4.tiff; mee313364-sup-0001-figs1.tiff; mee313364-sup-0002-figs2.jpeg; not arrived; the tab shows: (closed); ok","empty cell or NA",""
+"bytes","Size of the saved file in bytes","","empty cell or NA",""
+"received","Name of the file Wiley sent (a zip named after the DOI that holds the file)","","empty cell or NA",""
+"time","Date and time of the attempt","","empty cell or NA",""

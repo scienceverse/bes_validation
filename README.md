@@ -25,6 +25,7 @@ code/
   splice_reproducibility.R    puts the reproducibility_check results of a later run into data/metacheck_results.rds
   build_documentation.R       creates the codebooks and ro-crate-metadata.json
   compare_earlier_results.R   records what changed since the earlier repository, for appendix A.11
+  build_supp.R                downloads the papers' supplementary files that can hold data or code, from Wiley
   modules/oddpub.R            the ODDPub module, run in the chain of modules
   R/                          the functions of the pipeline
 data/
@@ -32,6 +33,8 @@ data/
   match_reported_results.rds  reported results compared with the output of each paper's code
   cooper_coded_data.csv       the coding by Cooper et al.
   papers_data.csv             the papers, with this project's identifier for each
+  supp_files_data.csv         every supplementary file the papers' Wiley XML names, and whether it was downloaded
+  supp_log_data.csv           one row per download attempt of code/build_supp.R
   reproducibility_failures_scripts_data.csv  why each script did not run through (made by the pipeline)
   reproducibility_failures_papers_data.csv   the same per paper, with who could make the scripts run
   review/                     reviews of metacheck's output, done by hand

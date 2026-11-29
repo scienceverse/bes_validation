@@ -23,10 +23,13 @@
       ],
       "hasPart": [
         {
-          "@id": ".gitignore"
+          "@id": ".dockerignore"
         },
         {
-          "@id": ".Rhistory"
+          "@id": ".github/workflows/docker-image.yml"
+        },
+        {
+          "@id": ".gitignore"
         },
         {
           "@id": "_quarto.yml"
@@ -41,13 +44,22 @@
           "@id": "code/build_documentation.R"
         },
         {
+          "@id": "code/build_supp.R"
+        },
+        {
           "@id": "code/compare_earlier_results.R"
+        },
+        {
+          "@id": "code/compare_versions.R"
         },
         {
           "@id": "code/match_reported_results.R"
         },
         {
           "@id": "code/modules/oddpub.R"
+        },
+        {
+          "@id": "code/ownership_review.R"
         },
         {
           "@id": "code/R/audit_staleness.R"
@@ -89,6 +101,9 @@
           "@id": "code/R/platforms.R"
         },
         {
+          "@id": "code/R/reproducibility_review.R"
+        },
+        {
           "@id": "code/R/result_changes.R"
         },
         {
@@ -98,7 +113,19 @@
           "@id": "code/R/third_party_repositories.R"
         },
         {
+          "@id": "code/read_xml_corpus.R"
+        },
+        {
           "@id": "code/run_metacheck.R"
+        },
+        {
+          "@id": "code/run_text_modules.R"
+        },
+        {
+          "@id": "code/splice_reproducibility.R"
+        },
+        {
+          "@id": "data/bes_xml_failures.csv"
         },
         {
           "@id": "data/cooper_coded_codebook.csv"
@@ -113,13 +140,37 @@
           "@id": "data/metacheck_results.rds"
         },
         {
+          "@id": "data/metacheck_results_08c71711.rds"
+        },
+        {
           "@id": "data/metacheck_results_codebook.csv"
+        },
+        {
+          "@id": "data/metacheck_results_f3b61d39.rds"
+        },
+        {
+          "@id": "data/metacheck_results_xml_0.5.1.3.rds"
+        },
+        {
+          "@id": "data/metacheck_results_xml_6518b67c.rds"
         },
         {
           "@id": "data/papers_codebook.csv"
         },
         {
           "@id": "data/papers_data.csv"
+        },
+        {
+          "@id": "data/reproducibility_failures_papers_codebook.csv"
+        },
+        {
+          "@id": "data/reproducibility_failures_papers_data.csv"
+        },
+        {
+          "@id": "data/reproducibility_failures_scripts_codebook.csv"
+        },
+        {
+          "@id": "data/reproducibility_failures_scripts_data.csv"
         },
         {
           "@id": "data/review/code_archive_github_zenodo_review_codebook.csv"
@@ -158,10 +209,19 @@
           "@id": "data/review/manual_repo_findability_audit_data.csv"
         },
         {
+          "@id": "data/review/ownership_review_data.csv"
+        },
+        {
           "@id": "data/review/repo_not_detected_categorization_codebook.csv"
         },
         {
           "@id": "data/review/repo_not_detected_categorization_data.csv"
+        },
+        {
+          "@id": "data/review/reproducibility_notes_codebook.csv"
+        },
+        {
+          "@id": "data/review/reproducibility_notes_data.csv"
         },
         {
           "@id": "data/review/result_change_causes_codebook.csv"
@@ -186,6 +246,258 @@
         },
         {
           "@id": "data/review/result_changes_data.csv"
+        },
+        {
+          "@id": "data/supp_files_codebook.csv"
+        },
+        {
+          "@id": "data/supp_files_data.csv"
+        },
+        {
+          "@id": "data/supp_log_codebook.csv"
+        },
+        {
+          "@id": "data/supp_log_data.csv"
+        },
+        {
+          "@id": "data/text_modules_pdf_0.5.1.3.rds"
+        },
+        {
+          "@id": "data/text_modules_xml_0.5.1.3.rds"
+        },
+        {
+          "@id": "data/version_comparison.rds"
+        },
+        {
+          "@id": "docker/check_reproduction.R"
+        },
+        {
+          "@id": "Dockerfile"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/_extension.yml"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/abstractsection.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apa.csl"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apa.css"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apa.scss"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaafternote.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaandcite.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apacaption.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaciteappendix.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaextractfigure.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apafigtblappendix.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apafloat.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apafloatstoend.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaheader.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apalanguage.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apalatex.tex"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apamasked.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apanote.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaomitrefsdiv.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaoneauthoraffiliation.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apapapersize.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apapdfstandard.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaquarto-logo.png"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaquarto.docx"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaquarto.md"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apaquote.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apastriptitle.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apatinytablehtml.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apatwocolumntypst.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/apatwocolumntypstcollect.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/citeprocr.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/crossreflink.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/crossrefprefix.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/documentmode.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/docxcolumnwidths.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/docxcontents.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/docxformatlatexsymbol.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/docxlayout.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/docxlinkcolor.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/docxlisting.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/docxreferencedoc.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/docxstyler.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/embednote.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/floatlatex.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/floatnote.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/floatrecord.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/floatwithsubfigure.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/formatlatex.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/frontmatter.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/frontmatterlayout.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/htmlcontents.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/htmllinkcolor.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/htmltablespacing.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/introductionheading.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/markdowntable.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/ORCID-iD_icon-vector.svg"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/referencedoc.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/styles.css"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/tablespacing.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/thesiscontents.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/thesisdocx.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/thesisfloats.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/thesisfrontmatter.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/thesishtml.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/thesislatex.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/thesispages.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/thesistitle.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/thesistypst.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/title-block.html"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/typst/formattypst.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/typst/typst-show.typ"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/typst/typst-template.typ"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/typst/typstfrontmatter.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/utilsapa.lua"
+        },
+        {
+          "@id": "documentation/_extensions/wjschne/apaquarto/wordcount.lua"
         },
         {
           "@id": "documentation/apa.csl"
@@ -222,6 +534,12 @@
         },
         {
           "@id": "documentation/session_info_documentation.txt"
+        },
+        {
+          "@id": "documentation/version_comparison.html"
+        },
+        {
+          "@id": "documentation/version_comparison.qmd"
         },
         {
           "@id": "README.md"
@@ -276,18 +594,25 @@
       "name": "Daniel Lakens"
     },
     {
+      "@id": ".dockerignore",
+      "@type": "File",
+      "name": ".dockerignore",
+      "description": "File that applies to the whole repository",
+      "contentSize": "273"
+    },
+    {
+      "@id": ".github/workflows/docker-image.yml",
+      "@type": "File",
+      "name": "docker-image.yml",
+      "description": "File that applies to the whole repository",
+      "contentSize": "1933"
+    },
+    {
       "@id": ".gitignore",
       "@type": "File",
       "name": ".gitignore",
       "description": "File that applies to the whole repository",
-      "contentSize": "242"
-    },
-    {
-      "@id": ".Rhistory",
-      "@type": "File",
-      "name": ".Rhistory",
-      "description": "File that applies to the whole repository",
-      "contentSize": "0"
+      "contentSize": "340"
     },
     {
       "@id": "_quarto.yml",
@@ -301,7 +626,7 @@
       "@type": "File",
       "name": "_targets.R",
       "description": "File that applies to the whole repository",
-      "contentSize": "8980"
+      "contentSize": "10174"
     },
     {
       "@id": "bes_validation.Rproj",
@@ -315,7 +640,14 @@
       "@type": "File",
       "name": "build_documentation.R",
       "description": "Code",
-      "contentSize": "16620"
+      "contentSize": "22037"
+    },
+    {
+      "@id": "code/build_supp.R",
+      "@type": "File",
+      "name": "build_supp.R",
+      "description": "Code",
+      "contentSize": "11290"
     },
     {
       "@id": "code/compare_earlier_results.R",
@@ -325,11 +657,18 @@
       "contentSize": "10280"
     },
     {
+      "@id": "code/compare_versions.R",
+      "@type": "File",
+      "name": "compare_versions.R",
+      "description": "Code",
+      "contentSize": "20860"
+    },
+    {
       "@id": "code/match_reported_results.R",
       "@type": "File",
       "name": "match_reported_results.R",
       "description": "Code",
-      "contentSize": "2241"
+      "contentSize": "2596"
     },
     {
       "@id": "code/modules/oddpub.R",
@@ -337,6 +676,13 @@
       "name": "oddpub.R",
       "description": "Code",
       "contentSize": "7016"
+    },
+    {
+      "@id": "code/ownership_review.R",
+      "@type": "File",
+      "name": "ownership_review.R",
+      "description": "Code",
+      "contentSize": "7945"
     },
     {
       "@id": "code/R/audit_staleness.R",
@@ -413,7 +759,7 @@
       "@type": "File",
       "name": "master_comparison.R",
       "description": "Code",
-      "contentSize": "3988"
+      "contentSize": "4335"
     },
     {
       "@id": "code/R/metacheck_results.R",
@@ -428,6 +774,13 @@
       "name": "platforms.R",
       "description": "Code",
       "contentSize": "7419"
+    },
+    {
+      "@id": "code/R/reproducibility_review.R",
+      "@type": "File",
+      "name": "reproducibility_review.R",
+      "description": "Code",
+      "contentSize": "15974"
     },
     {
       "@id": "code/R/result_changes.R",
@@ -451,11 +804,39 @@
       "contentSize": "6280"
     },
     {
+      "@id": "code/read_xml_corpus.R",
+      "@type": "File",
+      "name": "read_xml_corpus.R",
+      "description": "Code",
+      "contentSize": "3418"
+    },
+    {
       "@id": "code/run_metacheck.R",
       "@type": "File",
       "name": "run_metacheck.R",
       "description": "Code",
-      "contentSize": "21827"
+      "contentSize": "27160"
+    },
+    {
+      "@id": "code/run_text_modules.R",
+      "@type": "File",
+      "name": "run_text_modules.R",
+      "description": "Code",
+      "contentSize": "4114"
+    },
+    {
+      "@id": "code/splice_reproducibility.R",
+      "@type": "File",
+      "name": "splice_reproducibility.R",
+      "description": "Code",
+      "contentSize": "10896"
+    },
+    {
+      "@id": "data/bes_xml_failures.csv",
+      "@type": "File",
+      "name": "bes_xml_failures.csv",
+      "description": "Data",
+      "contentSize": "31"
     },
     {
       "@id": "data/cooper_coded_codebook.csv",
@@ -476,21 +857,49 @@
       "@type": "File",
       "name": "match_reported_results.rds",
       "description": "Data",
-      "contentSize": "14550"
+      "contentSize": "18078"
     },
     {
       "@id": "data/metacheck_results.rds",
       "@type": "File",
       "name": "metacheck_results.rds",
       "description": "Data",
-      "contentSize": "64607652"
+      "contentSize": "63443334"
+    },
+    {
+      "@id": "data/metacheck_results_08c71711.rds",
+      "@type": "File",
+      "name": "metacheck_results_08c71711.rds",
+      "description": "Data",
+      "contentSize": "77171752"
     },
     {
       "@id": "data/metacheck_results_codebook.csv",
       "@type": "File",
       "name": "metacheck_results_codebook.csv",
       "description": "Codebook of the data file with the same name",
-      "contentSize": "119901"
+      "contentSize": "121848"
+    },
+    {
+      "@id": "data/metacheck_results_f3b61d39.rds",
+      "@type": "File",
+      "name": "metacheck_results_f3b61d39.rds",
+      "description": "Data",
+      "contentSize": "78510707"
+    },
+    {
+      "@id": "data/metacheck_results_xml_0.5.1.3.rds",
+      "@type": "File",
+      "name": "metacheck_results_xml_0.5.1.3.rds",
+      "description": "Data",
+      "contentSize": "56484158"
+    },
+    {
+      "@id": "data/metacheck_results_xml_6518b67c.rds",
+      "@type": "File",
+      "name": "metacheck_results_xml_6518b67c.rds",
+      "description": "Data",
+      "contentSize": "56421524"
     },
     {
       "@id": "data/papers_codebook.csv",
@@ -505,6 +914,34 @@
       "name": "papers_data.csv",
       "description": "Data",
       "contentSize": "200025"
+    },
+    {
+      "@id": "data/reproducibility_failures_papers_codebook.csv",
+      "@type": "File",
+      "name": "reproducibility_failures_papers_codebook.csv",
+      "description": "Codebook of the data file with the same name",
+      "contentSize": "2342"
+    },
+    {
+      "@id": "data/reproducibility_failures_papers_data.csv",
+      "@type": "File",
+      "name": "reproducibility_failures_papers_data.csv",
+      "description": "Data",
+      "contentSize": "58837"
+    },
+    {
+      "@id": "data/reproducibility_failures_scripts_codebook.csv",
+      "@type": "File",
+      "name": "reproducibility_failures_scripts_codebook.csv",
+      "description": "Codebook of the data file with the same name",
+      "contentSize": "3396"
+    },
+    {
+      "@id": "data/reproducibility_failures_scripts_data.csv",
+      "@type": "File",
+      "name": "reproducibility_failures_scripts_data.csv",
+      "description": "Data",
+      "contentSize": "2244295"
     },
     {
       "@id": "data/review/code_archive_github_zenodo_review_codebook.csv",
@@ -546,7 +983,7 @@
       "@type": "File",
       "name": "disagreement_review_data.xlsx",
       "description": "Review by hand of metacheck's output",
-      "contentSize": "292260"
+      "contentSize": "234905"
     },
     {
       "@id": "data/review/github_repository_ownership_review_codebook.csv",
@@ -591,6 +1028,13 @@
       "contentSize": "744047"
     },
     {
+      "@id": "data/review/ownership_review_data.csv",
+      "@type": "File",
+      "name": "ownership_review_data.csv",
+      "description": "Review by hand of metacheck's output",
+      "contentSize": "55681"
+    },
+    {
       "@id": "data/review/repo_not_detected_categorization_codebook.csv",
       "@type": "File",
       "name": "repo_not_detected_categorization_codebook.csv",
@@ -603,6 +1047,20 @@
       "name": "repo_not_detected_categorization_data.csv",
       "description": "Review by hand of metacheck's output",
       "contentSize": "116625"
+    },
+    {
+      "@id": "data/review/reproducibility_notes_codebook.csv",
+      "@type": "File",
+      "name": "reproducibility_notes_codebook.csv",
+      "description": "Codebook of the data file with the same name",
+      "contentSize": "2279"
+    },
+    {
+      "@id": "data/review/reproducibility_notes_data.csv",
+      "@type": "File",
+      "name": "reproducibility_notes_data.csv",
+      "description": "Review by hand of metacheck's output",
+      "contentSize": "104505"
     },
     {
       "@id": "data/review/result_change_causes_codebook.csv",
@@ -661,6 +1119,594 @@
       "contentSize": "5808"
     },
     {
+      "@id": "data/supp_files_codebook.csv",
+      "@type": "File",
+      "name": "supp_files_codebook.csv",
+      "description": "Codebook of the data file with the same name",
+      "contentSize": "479"
+    },
+    {
+      "@id": "data/supp_files_data.csv",
+      "@type": "File",
+      "name": "supp_files_data.csv",
+      "description": "Data",
+      "contentSize": "263733"
+    },
+    {
+      "@id": "data/supp_log_codebook.csv",
+      "@type": "File",
+      "name": "supp_log_codebook.csv",
+      "description": "Codebook of the data file with the same name",
+      "contentSize": "859"
+    },
+    {
+      "@id": "data/supp_log_data.csv",
+      "@type": "File",
+      "name": "supp_log_data.csv",
+      "description": "Data",
+      "contentSize": "41209"
+    },
+    {
+      "@id": "data/text_modules_pdf_0.5.1.3.rds",
+      "@type": "File",
+      "name": "text_modules_pdf_0.5.1.3.rds",
+      "description": "Data",
+      "contentSize": "2998873"
+    },
+    {
+      "@id": "data/text_modules_xml_0.5.1.3.rds",
+      "@type": "File",
+      "name": "text_modules_xml_0.5.1.3.rds",
+      "description": "Data",
+      "contentSize": "1869649"
+    },
+    {
+      "@id": "data/version_comparison.rds",
+      "@type": "File",
+      "name": "version_comparison.rds",
+      "description": "Data",
+      "contentSize": "32626"
+    },
+    {
+      "@id": "docker/check_reproduction.R",
+      "@type": "File",
+      "name": "check_reproduction.R",
+      "description": "File that applies to the whole repository",
+      "contentSize": "3305"
+    },
+    {
+      "@id": "Dockerfile",
+      "@type": "File",
+      "name": "Dockerfile",
+      "description": "File that applies to the whole repository",
+      "contentSize": "3162"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/_extension.yml",
+      "@type": "File",
+      "name": "_extension.yml",
+      "description": "Documentation",
+      "contentSize": "15448"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/abstractsection.lua",
+      "@type": "File",
+      "name": "abstractsection.lua",
+      "description": "Documentation",
+      "contentSize": "5899"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apa.csl",
+      "@type": "File",
+      "name": "apa.csl",
+      "description": "Documentation",
+      "contentSize": "84608"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apa.css",
+      "@type": "File",
+      "name": "apa.css",
+      "description": "Documentation",
+      "contentSize": "3635"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apa.scss",
+      "@type": "File",
+      "name": "apa.scss",
+      "description": "Documentation",
+      "contentSize": "435"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaafternote.lua",
+      "@type": "File",
+      "name": "apaafternote.lua",
+      "description": "Documentation",
+      "contentSize": "4040"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaandcite.lua",
+      "@type": "File",
+      "name": "apaandcite.lua",
+      "description": "Documentation",
+      "contentSize": "3058"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apacaption.lua",
+      "@type": "File",
+      "name": "apacaption.lua",
+      "description": "Documentation",
+      "contentSize": "5603"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaciteappendix.lua",
+      "@type": "File",
+      "name": "apaciteappendix.lua",
+      "description": "Documentation",
+      "contentSize": "1977"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaextractfigure.lua",
+      "@type": "File",
+      "name": "apaextractfigure.lua",
+      "description": "Documentation",
+      "contentSize": "1809"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apafigtblappendix.lua",
+      "@type": "File",
+      "name": "apafigtblappendix.lua",
+      "description": "Documentation",
+      "contentSize": "2204"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apafloat.lua",
+      "@type": "File",
+      "name": "apafloat.lua",
+      "description": "Documentation",
+      "contentSize": "2253"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apafloatstoend.lua",
+      "@type": "File",
+      "name": "apafloatstoend.lua",
+      "description": "Documentation",
+      "contentSize": "4707"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaheader.lua",
+      "@type": "File",
+      "name": "apaheader.lua",
+      "description": "Documentation",
+      "contentSize": "1116"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apalanguage.lua",
+      "@type": "File",
+      "name": "apalanguage.lua",
+      "description": "Documentation",
+      "contentSize": "5601"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apalatex.tex",
+      "@type": "File",
+      "name": "apalatex.tex",
+      "description": "Documentation",
+      "contentSize": "42030"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apamasked.lua",
+      "@type": "File",
+      "name": "apamasked.lua",
+      "description": "Documentation",
+      "contentSize": "1013"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apanote.lua",
+      "@type": "File",
+      "name": "apanote.lua",
+      "description": "Documentation",
+      "contentSize": "6026"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaomitrefsdiv.lua",
+      "@type": "File",
+      "name": "apaomitrefsdiv.lua",
+      "description": "Documentation",
+      "contentSize": "3067"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaoneauthoraffiliation.lua",
+      "@type": "File",
+      "name": "apaoneauthoraffiliation.lua",
+      "description": "Documentation",
+      "contentSize": "1575"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apapapersize.lua",
+      "@type": "File",
+      "name": "apapapersize.lua",
+      "description": "Documentation",
+      "contentSize": "1356"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apapdfstandard.lua",
+      "@type": "File",
+      "name": "apapdfstandard.lua",
+      "description": "Documentation",
+      "contentSize": "1701"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaquarto-logo.png",
+      "@type": "File",
+      "name": "apaquarto-logo.png",
+      "description": "Documentation",
+      "contentSize": "42903"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaquarto.docx",
+      "@type": "File",
+      "name": "apaquarto.docx",
+      "description": "Documentation",
+      "contentSize": "30051"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaquarto.md",
+      "@type": "File",
+      "name": "apaquarto.md",
+      "description": "Documentation",
+      "contentSize": "0"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apaquote.lua",
+      "@type": "File",
+      "name": "apaquote.lua",
+      "description": "Documentation",
+      "contentSize": "2906"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apastriptitle.lua",
+      "@type": "File",
+      "name": "apastriptitle.lua",
+      "description": "Documentation",
+      "contentSize": "4496"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apatinytablehtml.lua",
+      "@type": "File",
+      "name": "apatinytablehtml.lua",
+      "description": "Documentation",
+      "contentSize": "1791"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apatwocolumntypst.lua",
+      "@type": "File",
+      "name": "apatwocolumntypst.lua",
+      "description": "Documentation",
+      "contentSize": "2566"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/apatwocolumntypstcollect.lua",
+      "@type": "File",
+      "name": "apatwocolumntypstcollect.lua",
+      "description": "Documentation",
+      "contentSize": "2227"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/citeprocr.lua",
+      "@type": "File",
+      "name": "citeprocr.lua",
+      "description": "Documentation",
+      "contentSize": "9726"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/crossreflink.lua",
+      "@type": "File",
+      "name": "crossreflink.lua",
+      "description": "Documentation",
+      "contentSize": "1704"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/crossrefprefix.lua",
+      "@type": "File",
+      "name": "crossrefprefix.lua",
+      "description": "Documentation",
+      "contentSize": "9972"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/documentmode.lua",
+      "@type": "File",
+      "name": "documentmode.lua",
+      "description": "Documentation",
+      "contentSize": "2407"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/docxcolumnwidths.lua",
+      "@type": "File",
+      "name": "docxcolumnwidths.lua",
+      "description": "Documentation",
+      "contentSize": "6234"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/docxcontents.lua",
+      "@type": "File",
+      "name": "docxcontents.lua",
+      "description": "Documentation",
+      "contentSize": "16982"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/docxformatlatexsymbol.lua",
+      "@type": "File",
+      "name": "docxformatlatexsymbol.lua",
+      "description": "Documentation",
+      "contentSize": "353"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/docxlayout.lua",
+      "@type": "File",
+      "name": "docxlayout.lua",
+      "description": "Documentation",
+      "contentSize": "13564"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/docxlinkcolor.lua",
+      "@type": "File",
+      "name": "docxlinkcolor.lua",
+      "description": "Documentation",
+      "contentSize": "1945"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/docxlisting.lua",
+      "@type": "File",
+      "name": "docxlisting.lua",
+      "description": "Documentation",
+      "contentSize": "1288"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/docxreferencedoc.lua",
+      "@type": "File",
+      "name": "docxreferencedoc.lua",
+      "description": "Documentation",
+      "contentSize": "35783"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/docxstyler.lua",
+      "@type": "File",
+      "name": "docxstyler.lua",
+      "description": "Documentation",
+      "contentSize": "1359"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/embednote.lua",
+      "@type": "File",
+      "name": "embednote.lua",
+      "description": "Documentation",
+      "contentSize": "7074"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/floatlatex.lua",
+      "@type": "File",
+      "name": "floatlatex.lua",
+      "description": "Documentation",
+      "contentSize": "30390"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/floatnote.lua",
+      "@type": "File",
+      "name": "floatnote.lua",
+      "description": "Documentation",
+      "contentSize": "6187"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/floatrecord.lua",
+      "@type": "File",
+      "name": "floatrecord.lua",
+      "description": "Documentation",
+      "contentSize": "7880"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/floatwithsubfigure.lua",
+      "@type": "File",
+      "name": "floatwithsubfigure.lua",
+      "description": "Documentation",
+      "contentSize": "10935"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/formatlatex.lua",
+      "@type": "File",
+      "name": "formatlatex.lua",
+      "description": "Documentation",
+      "contentSize": "37578"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/frontmatter.lua",
+      "@type": "File",
+      "name": "frontmatter.lua",
+      "description": "Documentation",
+      "contentSize": "35780"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/frontmatterlayout.lua",
+      "@type": "File",
+      "name": "frontmatterlayout.lua",
+      "description": "Documentation",
+      "contentSize": "7345"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/htmlcontents.lua",
+      "@type": "File",
+      "name": "htmlcontents.lua",
+      "description": "Documentation",
+      "contentSize": "2815"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/htmllinkcolor.lua",
+      "@type": "File",
+      "name": "htmllinkcolor.lua",
+      "description": "Documentation",
+      "contentSize": "2209"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/htmltablespacing.lua",
+      "@type": "File",
+      "name": "htmltablespacing.lua",
+      "description": "Documentation",
+      "contentSize": "1300"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/introductionheading.lua",
+      "@type": "File",
+      "name": "introductionheading.lua",
+      "description": "Documentation",
+      "contentSize": "3262"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/markdowntable.lua",
+      "@type": "File",
+      "name": "markdowntable.lua",
+      "description": "Documentation",
+      "contentSize": "4836"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/ORCID-iD_icon-vector.svg",
+      "@type": "File",
+      "name": "ORCID-iD_icon-vector.svg",
+      "description": "Documentation",
+      "contentSize": "967"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/referencedoc.lua",
+      "@type": "File",
+      "name": "referencedoc.lua",
+      "description": "Documentation",
+      "contentSize": "5364"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/styles.css",
+      "@type": "File",
+      "name": "styles.css",
+      "description": "Documentation",
+      "contentSize": "46"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/tablespacing.lua",
+      "@type": "File",
+      "name": "tablespacing.lua",
+      "description": "Documentation",
+      "contentSize": "3117"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/thesiscontents.lua",
+      "@type": "File",
+      "name": "thesiscontents.lua",
+      "description": "Documentation",
+      "contentSize": "9363"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/thesisdocx.lua",
+      "@type": "File",
+      "name": "thesisdocx.lua",
+      "description": "Documentation",
+      "contentSize": "17078"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/thesisfloats.lua",
+      "@type": "File",
+      "name": "thesisfloats.lua",
+      "description": "Documentation",
+      "contentSize": "3904"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/thesisfrontmatter.lua",
+      "@type": "File",
+      "name": "thesisfrontmatter.lua",
+      "description": "Documentation",
+      "contentSize": "5645"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/thesishtml.lua",
+      "@type": "File",
+      "name": "thesishtml.lua",
+      "description": "Documentation",
+      "contentSize": "6692"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/thesislatex.lua",
+      "@type": "File",
+      "name": "thesislatex.lua",
+      "description": "Documentation",
+      "contentSize": "9565"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/thesispages.lua",
+      "@type": "File",
+      "name": "thesispages.lua",
+      "description": "Documentation",
+      "contentSize": "25047"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/thesistitle.lua",
+      "@type": "File",
+      "name": "thesistitle.lua",
+      "description": "Documentation",
+      "contentSize": "7210"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/thesistypst.lua",
+      "@type": "File",
+      "name": "thesistypst.lua",
+      "description": "Documentation",
+      "contentSize": "11477"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/title-block.html",
+      "@type": "File",
+      "name": "title-block.html",
+      "description": "Documentation",
+      "contentSize": "198"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/typst/formattypst.lua",
+      "@type": "File",
+      "name": "formattypst.lua",
+      "description": "Documentation",
+      "contentSize": "28225"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/typst/typst-show.typ",
+      "@type": "File",
+      "name": "typst-show.typ",
+      "description": "Documentation",
+      "contentSize": "1481"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/typst/typst-template.typ",
+      "@type": "File",
+      "name": "typst-template.typ",
+      "description": "Documentation",
+      "contentSize": "41728"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/typst/typstfrontmatter.lua",
+      "@type": "File",
+      "name": "typstfrontmatter.lua",
+      "description": "Documentation",
+      "contentSize": "21690"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/utilsapa.lua",
+      "@type": "File",
+      "name": "utilsapa.lua",
+      "description": "Documentation",
+      "contentSize": "34128"
+    },
+    {
+      "@id": "documentation/_extensions/wjschne/apaquarto/wordcount.lua",
+      "@type": "File",
+      "name": "wordcount.lua",
+      "description": "Documentation",
+      "contentSize": "1704"
+    },
+    {
       "@id": "documentation/apa.csl",
       "@type": "File",
       "name": "apa.csl",
@@ -672,14 +1718,14 @@
       "@type": "File",
       "name": "appendix.pdf",
       "description": "Documentation",
-      "contentSize": "402371"
+      "contentSize": "367862"
     },
     {
       "@id": "documentation/appendix.qmd",
       "@type": "File",
       "name": "appendix.qmd",
       "description": "Documentation",
-      "contentSize": "155141"
+      "contentSize": "131075"
     },
     {
       "@id": "documentation/cooper_supplement_documentation.pdf",
@@ -693,42 +1739,42 @@
       "@type": "File",
       "name": "manuscript.pdf",
       "description": "Documentation",
-      "contentSize": "212820"
+      "contentSize": "329776"
     },
     {
       "@id": "documentation/manuscript.qmd",
       "@type": "File",
       "name": "manuscript.qmd",
       "description": "Documentation",
-      "contentSize": "169623"
+      "contentSize": "113714"
     },
     {
       "@id": "documentation/manuscript_verification.pdf",
       "@type": "File",
       "name": "manuscript_verification.pdf",
       "description": "Documentation",
-      "contentSize": "241865"
+      "contentSize": "247066"
     },
     {
       "@id": "documentation/manuscript_verification.qmd",
       "@type": "File",
       "name": "manuscript_verification.qmd",
       "description": "Documentation",
-      "contentSize": "151120"
+      "contentSize": "172678"
     },
     {
       "@id": "documentation/package_citations.bib",
       "@type": "File",
       "name": "package_citations.bib",
       "description": "Documentation",
-      "contentSize": "2202"
+      "contentSize": "2203"
     },
     {
       "@id": "documentation/references.bib",
       "@type": "File",
       "name": "references.bib",
       "description": "Documentation",
-      "contentSize": "9108"
+      "contentSize": "22285"
     },
     {
       "@id": "documentation/rerun_paper_ids_documentation.txt",
@@ -742,21 +1788,35 @@
       "@type": "File",
       "name": "session_info_documentation.txt",
       "description": "Documentation",
-      "contentSize": "4960"
+      "contentSize": "5331"
+    },
+    {
+      "@id": "documentation/version_comparison.html",
+      "@type": "File",
+      "name": "version_comparison.html",
+      "description": "Documentation",
+      "contentSize": "1325415"
+    },
+    {
+      "@id": "documentation/version_comparison.qmd",
+      "@type": "File",
+      "name": "version_comparison.qmd",
+      "description": "Documentation",
+      "contentSize": "49230"
     },
     {
       "@id": "README.md",
       "@type": "File",
       "name": "README.md",
       "description": "File that applies to the whole repository",
-      "contentSize": "5956"
+      "contentSize": "8794"
     },
     {
       "@id": "renv.lock",
       "@type": "File",
       "name": "renv.lock",
       "description": "File that applies to the whole repository",
-      "contentSize": "315640"
+      "contentSize": "315786"
     },
     {
       "@id": "tests/testthat.R",

@@ -114,6 +114,22 @@ write_codebook(utils::read.csv("data/papers_data.csv", na.strings = na), c(
   ok = "Whether the paper's text was obtained"
 ), "data/papers_codebook.csv")
 
+## Supplementary files (code/build_supp.R) --------------------------------------------------
+write_codebook(utils::read.csv("data/supp_files_data.csv", na.strings = na), c(
+  doi = "DOI of the paper",
+  file = "Name of a supplementary file that the paper's Wiley XML names (supportingInformation)",
+  kind = "Extension of the file, in lower case",
+  download = "Whether the file can hold data or code, and so was downloaded (Word and PDF appendices, images, video and slides were not)"
+), "data/supp_files_codebook.csv")
+write_codebook(utils::read.csv("data/supp_log_data.csv", na.strings = na), c(
+  doi = "DOI of the paper",
+  file = "Name of the supplementary file asked for",
+  result = "ok (the file was saved), or what happened instead",
+  bytes = "Size of the saved file in bytes",
+  received = "Name of the file Wiley sent (a zip named after the DOI that holds the file)",
+  time = "Date and time of the attempt"
+), "data/supp_log_codebook.csv")
+
 ## Reviews --------------------------------------------------------------------------------
 review <- function(name) utils::read.csv(file.path("data/review", paste0(name, "_data.csv")), check.names = FALSE, na.strings = na)
 version_labels <- c(
@@ -328,7 +344,7 @@ kind_of <- function(f) {
   "File that applies to the whole repository"
 }
 files <- list.files(".", recursive = TRUE, all.files = TRUE)
-files <- files[!grepl("^([.]git|[.]Rproj[.]user|_targets|[.]quarto|renv/library)(/|$)|^data/bes[.]rds$|^documentation/cooper_original_paper[.]pdf$|^ro-crate-metadata[.]json$", files)]
+files <- files[!grepl("^([.]git|[.]Rproj[.]user|_targets|[.]quarto|renv/library)(/|$)|^[.]RData$|^[.]Rhistory$|^data/bes(_xml)?[.]rds$|^documentation/cooper_original_paper[.]pdf$|^ro-crate-metadata[.]json$", files)]
 ro <- list(
   `@context` = "https://w3id.org/ro/crate/1.1/context",
   `@graph` = c(
