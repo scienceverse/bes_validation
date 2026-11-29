@@ -14,7 +14,10 @@
 # Optional: --max-file-size MB (largest file for reproducibility_check, default 300);
 # --check-max-file-size MB (largest file for data_check and code_check, default 100);
 # --workers N (papers at the same time, default 5); --save FILE, where a run
-# of the whole corpus copies its result (default data/metacheck_results.rds).
+# of the whole corpus copies its result (default data/metacheck_results.rds);
+# --corpus FILE, the papers to run (default data/bes.rds, read from the PDFs;
+# data/bes_xml.rds holds them read from Wiley's XML); --repro false leaves out
+# reproducibility_check.
 #
 # RERUNNING SOME PAPERS: with --ids FILE (one paper id per line) and --base DIR (the folder
 # of the earlier run), only those papers run, in the --out folder, and the result file holds
@@ -70,6 +73,14 @@ base_dir <- arg_value("--base", NA)
 # Where a run of the whole corpus copies its result file; another name keeps the
 # results the manuscript reads.
 save_file <- arg_value("--save", "data/metacheck_results.rds")
+# The papers to run: a paper list saved as .rds, named by paper id. data/bes.rds holds
+# the papers as GROBID read their PDFs; data/bes_xml.rds the same papers read from
+# Wiley's XML (code/read_xml_corpus.R).
+corpus_file <- arg_value("--corpus", "data/bes.rds")
+# Whether reproducibility_check runs at the end of the chain. With --repro false the
+# chain ends with ODDPub, no Docker is needed, and the modules download only what they
+# read themselves.
+run_repro <- !tolower(arg_value("--repro", "true")) %in% c("false", "no", "0")
 
 CACHE_ROOT <- "E:/"
 CACHE_CHECK <- file.path(CACHE_ROOT, ".metacheck_repo_cache")
@@ -153,7 +164,7 @@ run_paper <- function(id, paper_file, budget_mb, no_download, final_attempt, cfg
   # The code will run, so the first module that downloads also fetches what the
   # run needs, in the same request to each host (metacheck#568)
   # and Python runs in the large image the metacheck server uses (torch, tensorflow)
-  prev_for_run <- options(metacheck.download_for_run = !no_download,
+  prev_for_run <- options(metacheck.download_for_run = !no_download && cfg$run_repro,
                           metacheck.docker_image_py = "ghcr.io/scienceverse/metacheck_py_large:latest")
   on.exit(options(prev_for_run), add = TRUE)
   mo <- readRDS(paper_file) |>
@@ -163,10 +174,13 @@ run_paper <- function(id, paper_file, budget_mb, no_download, final_attempt, cfg
     run("code_check", manifest = cfg$manifest_dir, cache = TRUE, skip_on_api_limit = FALSE,
         max_file_size = cfg$check_file_mb, max_download_size = budget_mb, download = !no_download) |>
     run("open_practices") |>
-    run(cfg$oddpub_module) |>
-    run("reproducibility_check", execute = TRUE, sandbox = "docker", install_missing = TRUE,
-        timeout = cfg$repro_timeout, total_timeout = cfg$repro_total, install_timeout = cfg$repro_install, internet = cfg$repro_internet, cache = TRUE, skip_on_api_limit = FALSE,
-        max_file_size = cfg$max_file_mb, max_download_size = budget_mb, download = download_data)
+    run(cfg$oddpub_module)
+  if (cfg$run_repro) {
+    mo <- mo |>
+      run("reproducibility_check", execute = TRUE, sandbox = "docker", install_missing = TRUE,
+          timeout = cfg$repro_timeout, total_timeout = cfg$repro_total, install_timeout = cfg$repro_install, internet = cfg$repro_internet, cache = TRUE, skip_on_api_limit = FALSE,
+          max_file_size = cfg$max_file_mb, max_download_size = budget_mb, download = download_data)
+  }
 
   write.csv(do.call(rbind, timing), file.path(cfg$out_dir, "timing", paste0(id, ".csv")), row.names = FALSE)
   errors <- Filter(function(t) !is.na(t$error), timing)
@@ -384,7 +398,9 @@ combine_results <- function(paper_files, out_file, run_info) {
     out[[m]] <- tables
   }
   # Reports hold the names of packages that failed to install, in text only.
-  out$reproducibility_check$report_by_paper <- lapply(res, function(r) r$modules$reproducibility_check$report)
+  if (!is.null(out$reproducibility_check)) {
+    out$reproducibility_check$report_by_paper <- lapply(res, function(r) r$modules$reproducibility_check$report)
+  }
   out$errors <- bind_tables(Filter(is.data.frame, lapply(res, `[[`, "errors")))
   saveRDS(out, out_file)
 }
@@ -395,8 +411,10 @@ for (key in c("GITHUB_PAT", "DRYAD_PAT", "OSF_PAT", "ZENODO_PAT")) {
   if (!nzchar(Sys.getenv(key))) stop(key, " is not set; check .Renviron.")
 }
 stopifnot(dir.exists(CACHE_CHECK))
-docker <- metacheck::repro_docker_available()
-if (!docker$ok) stop(docker$msg)
+if (run_repro) {
+  docker <- metacheck::repro_docker_available()
+  if (!docker$ok) stop(docker$msg)
+}
 
 # metacheck's own division of processors and memory over containers running together.
 module_env <- new.env(parent = asNamespace("metacheck"))
@@ -412,7 +430,7 @@ for (d in c("papers", "previews", "manifests", "logs", "timing", "stage")) {
 }
 out_dir <- normalizePath(out_dir, winslash = "/")
 cfg <- list(cache_root = CACHE_ROOT, out_dir = out_dir, limits = limits, repro_timeout = repro_timeout, repro_total = repro_total, repro_install = repro_install, repro_internet = repro_internet,
-            max_file_mb = max_file_mb, check_file_mb = check_file_mb,
+            max_file_mb = max_file_mb, check_file_mb = check_file_mb, run_repro = run_repro,
             manifest_dir = file.path(out_dir, "manifests"),
             oddpub_module = normalizePath("code/modules/oddpub.R", winslash = "/"))
 
@@ -425,7 +443,7 @@ run_info <- list(
   docker_images = grep("metacheck_(r_large|py_small|py_large)", images, value = TRUE),
   settings = list(budget_mb = BUDGET_MB, big_budget = BIG_BUDGET, no_download = NO_DOWNLOAD,
                   timeout = repro_timeout, total_timeout = repro_total, install_timeout = repro_install, internet = repro_internet, max_file_mb = max_file_mb, check_file_mb = check_file_mb,
-                  workers = n_workers, limits = limits))
+                  workers = n_workers, limits = limits, corpus = corpus_file, run_repro = run_repro))
 info_file <- file.path(out_dir, "run_info.rds")
 if (file.exists(info_file)) {
   old <- readRDS(info_file)
@@ -441,7 +459,7 @@ if (file.exists(info_file)) {
 status("metacheck %s (%s), %d at a time, %.1f processors and %d GB per container, output in %s.",
        run_info$metacheck_version, run_info$metacheck_sha, n_workers, limits$cpus, limits$memory_gb, out_dir)
 
-bes <- readRDS("data/bes.rds")
+bes <- readRDS(corpus_file)
 ids <- names(bes)
 if (!is.na(first_n)) ids <- ids[seq_len(first_n)]
 if (!is.na(only_id)) ids <- only_id

@@ -1,0 +1,563 @@
+---
+title: "Three Versions of Metacheck on the BES Corpus"
+subtitle: "What improved and what became worse between metacheck 0.4.2.1, 0.4.4 and 0.5.1, and between papers read from PDF and from publisher XML"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    embed-resources: true
+    number-sections: true
+    df-print: kable
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(knitr)
+o <- readRDS("data/version_comparison.rds")
+pct <- function(x, d = 1) sprintf(paste0("%.", d, "f%%"), 100 * x)
+num <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+ag <- function(v, q, col = "accuracy") o$agreement[[col]][o$agreement$version == v & o$agreement$question == q]
+ch <- o$changes
+cnt <- function(q, p, dir = NULL, class = NULL, reason = NULL) {
+  x <- ch[ch$question == q & ch$pair == p, ]
+  if (!is.null(dir)) x <- x[x$direction %in% dir, ]
+  if (!is.null(class)) x <- x[x$class %in% class, ]
+  if (!is.null(reason)) x <- x[grepl(reason, x$reason_group), ]
+  nrow(x)
+}
+labels <- c(data_availability = "Data available", data_license = "Data licence", data_download = "Data downloadable",
+            code_archived = "Code archived", code_download = "Code downloadable", any_readme = "README")
+```
+
+# What is compared
+
+This document compares three versions of Metacheck's results on the 1861 papers of the British Ecological Society (BES) corpus. It also compares three runs of eight modules that read only the text of a paper. The aim is to see what became better and what became worse from one version to the next, and why.
+
+## The three versions of the archiving results
+
+These results come from `repo_check`, `data_check`, `code_check`, `open_practices` and ODDPub, run by `code/run_metacheck.R`.
+
+```{r}
+#| label: tbl-runs
+#| tbl-cap: "The three versions of the archiving results. Papers with files: papers for which repo_check listed at least one file. Hours: the time of all modules except reproducibility_check, added over papers (several papers ran at the same time, so the run itself took less time)."
+o$runs |>
+  transmute(Version = version, File = basename(o$files[version]), Metacheck = paste0(metacheck, ifelse(is.na(sha), "", paste0(" (", sha, ")"))),
+            `Built on` = base, `Read from` = ifelse(grepl("xml", corpus), "Wiley's XML", "PDF (GROBID)"),
+            Started = started, `Papers with files` = num(papers_with_files), Repositories = num(repositories),
+            Files = num(files), `Data files` = num(data_files), `Code files` = num(code_files), Errors = errors,
+            Hours = round(hours_without_repro, 1))
+```
+
+- **Version 1** is the result the manuscript reports: metacheck 0.4.2.1, from the PDFs as GROBID read them, with 22 papers rerun after fixes.
+- **Version 2** is the second full run, of 19 to 22 November 2026: metacheck 0.4.4.27 (08c71711) on all papers, then 50 papers rerun with 0.4.4.31 (1f419d85), and 14 more with 0.4.4.34 (f3b61d39). The file `data/metacheck_results_f3b61d39.rds` holds all of it.
+- **Version 3** is the run of 28 November 2026 on the same papers read from Wiley's full-text XML (`data/bes_xml.rds`, made by `code/read_xml_corpus.R`). It used the metacheck branch `xml_in_modules` at 6518b67c (0.5.1.2). One paper, 10.1111/1365-2656.13345, was rerun with 0.5.1.3, the same code plus a limit on the memory data_check uses (@sec-memory).
+
+**Two things differ between versions besides metacheck's code.**
+
+1. **The text.** Version 3 reads the XML, versions 1 and 2 the PDF. So a difference between versions 2 and 3 can come from the text or from metacheck's newer code. They were not separated by running the newer code on the PDFs too. Where a cause could be traced, this document names it.
+2. **reproducibility_check.** It ran in versions 1 and 2, not in version 3. In version 2 it made data_check download every file the code might need (the option `metacheck.download_for_run`). In version 3 that option was off. @sec-download shows what this changes.
+
+## The three runs of the text modules
+
+These modules are stat_p_exact, stat_p_nonsig, stat_effect_size, coi_check, ethics_check, funding_check, prereg_check and power. They read only the paper's text.
+
+- **October** is the run of 3 October 2026 in the earlier repository (`bes-validation-manuscript`, `code/01_run_metacheck/03_run_extra_modules.R`, files `res_<module>.RData`). It used the 1857 papers the corpus had then. Its metacheck version is not recorded. power used a language model through Groq.
+- **PDF** and **XML** are the runs of 28 November 2026 with metacheck 0.5.1.3 (`code/run_text_modules.R`), on `data/bes.rds` and `data/bes_xml.rds`. power used `gpt-oss:20b-capped` in Ollama on the SURF GPU workspace `metacheckgpu`.
+
+All comparisons of the text modules use the `r o$text_info$n_papers` papers the three runs share.
+
+# Summary
+
+**Better**
+
+- Agreement with Cooper et al. rose on the three questions with the most disagreements:
+  - data availability, from `r pct(ag("v1", "data_availability"))` to `r pct(ag("v2", "data_availability"))` to `r pct(ag("v3", "data_availability"))`;
+  - code archived, from `r pct(ag("v1", "code_archived"))` to `r pct(ag("v3", "code_archived"))`;
+  - README, from `r pct(ag("v1", "any_readme"))` to `r pct(ag("v3", "any_readme"))`.
+- Version 2 found deposits for which version 1 listed nothing: on DataONE, DSpace and CKAN data stores, and Dataverse, and behind addresses cut off in the text. For data availability, `r cnt("data_availability", "v1>v2", "now agrees with Cooper", "gained")` papers moved to agree with Cooper this way, and `r cnt("data_availability", "v1>v2", "now disagrees with Cooper", "gained")` moved away.
+- The XML gives text that GROBID lost:
+  - whole data statements;
+  - the second half of a sentence;
+  - addresses split over two lines;
+  - the addresses in the reference list.
+
+  From version 2 to 3, more changes moved toward Cooper's coding than away on every question but data download: for code archived, `r cnt("code_archived", "v2>v3", "now agrees with Cooper")` papers moved toward and `r cnt("code_archived", "v2>v3", "now disagrees with Cooper")` away. For data download, `r cnt("data_download", "v2>v3", "now agrees with Cooper")` moved toward and `r cnt("data_download", "v2>v3", "now disagrees with Cooper")` away.
+- From the XML, funding_check finds funding in `r num(sum(o$funding_source$Freq[o$funding_source$source %in% "metadata"]))` papers only from the funders Wiley declares, and coi_check uses the declared conflict-of-interest statements.
+- coi_check now reads GROBID's headings with spaced-out letters ("CO N FLI C T O F I NTE R E S T").
+- stat_effect_size finds t and F tests at all (it found none in October).
+- data_check no longer runs out of memory on a deposit of many large tables.
+
+**Worse**
+
+- Version 2 added a judgement of who owns each repository, and data_check and code_check set aside all but the paper's own. A check by hand of `r nrow(o$ownership_review)` judgements (@sec-ownership) shows two things.
+  - **The rule costs agreement.** For data availability, `r cnt("data_availability", "v1>v2", "now disagrees with Cooper", "lost")` papers moved away from Cooper's coding and none toward it. Most of these judgements are right: the deposits are tools by others, or data the authors deposited with an earlier article. Cooper et al. counted such deposits as the paper's data.
+  - **Some judgements are wrong.** In version 3, the decision to set a repository aside is right for `r sum(o$ownership_review$group == "B" & o$ownership_review$judged == "not own" & o$ownership_review$verdict %in% c("right", "partly"))` of `r sum(o$ownership_review$group == "B" & o$ownership_review$judged == "not own")` repositories. The errors are mostly the paper's own data or code on Zenodo or Figshare, judged someone else's or "not data". Version 3 also keeps a few tools by others as the paper's own, mostly from the reference list, such as corrplot.
+- From the XML, the p-value modules do not see p values in tables and figure captions, because the XML keeps them apart from the running text. stat_p_exact finds `r num(o$text_counts$rows[o$text_counts$module == "stat_p_exact" & o$text_counts$run == "XML"])` p values from the XML against `r num(o$text_counts$rows[o$text_counts$module == "stat_p_exact" & o$text_counts$run == "PDF"])` from the PDF.
+- The rewritten ethics_check fits ecology badly. It takes field surveys of plants and pollinators for "interviews or focus groups". Compared with October, it now says `r num(o$ethics$newly_needed_without_statement)` more papers need an ethics statement and have none.
+- Version 3's answers on data downloads are not comparable with version 2's for `r length(o$download_for_run$removed_v2_v3)` papers, because reproducibility_check did not run (@sec-download). This is a difference of the run's settings, not of metacheck.
+
+# Agreement with Cooper et al.
+
+The answers are computed from each result file with the pipeline's own functions (`recreate_cooper_columns()`, `build_cooper_vs_metacheck()`, `build_master_comparison()` and `compute_comparison_statistics()` in `code/R/`), as the manuscript computes them.
+
+```{r}
+#| label: tbl-agreement
+#| tbl-cap: "Agreement with Cooper et al., per question and version. N: papers both coded. Sensitivity: of the papers where Cooper said yes, the share where Metacheck said yes. Specificity: the same for no."
+o$agreement |>
+  mutate(Question = labels[question], cell = sprintf("%s (N %s; sens. %s, spec. %s)", pct(accuracy), num(n), pct(sensitivity, 0), pct(specificity, 0))) |>
+  select(Question, version, cell) |>
+  pivot_wider(names_from = version, values_from = cell) |>
+  rename(`Version 1` = v1, `Version 2` = v2, `Version 3` = v3)
+```
+
+```{r}
+#| label: tbl-platform
+#| tbl-cap: "Agreement on where data and code are archived: the share of papers for which Metacheck named exactly the same platforms as Cooper et al., and the share for which at least one platform is the same."
+o$platform_agreement |>
+  mutate(Question = ifelse(question == "data_archive", "Data platform", "Code platform"),
+         cell = sprintf("%s same, %s overlap (N %s)", pct(pct_agree / ifelse(pct_agree > 1, 100, 1)), pct(pct_any_overlap / ifelse(pct_any_overlap > 1, 100, 1)), num(n))) |>
+  select(Question, version, cell) |>
+  pivot_wider(names_from = version, values_from = cell) |>
+  rename(`Version 1` = v1, `Version 2` = v2, `Version 3` = v3)
+```
+
+The disagreements with Cooper et al. of version 1 were each checked by hand (`data/review/disagreement_review_data.xlsx`). `build_disagreement_worklist()` carries a verdict over to a later version only when the paper, the question and both answers are the same. So a disagreement that is new in version 2 or 3 has no verdict.
+
+```{r}
+#| label: tbl-verdicts
+#| tbl-cap: "Disagreements with Cooper et al. per version, and how many have a verdict from the review of version 1."
+o$agreement |>
+  mutate(disagreements = fn + fp) |>
+  left_join(o$verdicts |> summarise(with_verdict = sum(n), cooper_right = sum(n[verdict == "COOPER_RIGHT"]),
+                                    metacheck_right = sum(n[verdict == "METACHECK_RIGHT"]), .by = c(version, question)),
+            by = c("version", "question")) |>
+  mutate(Question = labels[question], cell = sprintf("%d (%d with a verdict: Cooper right %d, Metacheck right %d)",
+                                                     disagreements, coalesce(with_verdict, 0L), coalesce(cooper_right, 0L), coalesce(metacheck_right, 0L))) |>
+  select(Question, version, cell) |>
+  pivot_wider(names_from = version, values_from = cell) |>
+  rename(`Version 1` = v1, `Version 2` = v2, `Version 3` = v3)
+```
+
+open_practices and ODDPub read the paper's text, not the repositories:
+
+```{r}
+#| label: tbl-open
+#| tbl-cap: "Agreement of open_practices and ODDPub with Cooper et al.'s coding of whether data and code were shared openly (Cooper's columns data_open and code_open), as build_master_comparison() computes it."
+o$open_practices |>
+  mutate(cell = sprintf("%s (N %s; sens. %s, spec. %s)", pct(accuracy), num(n), pct(sensitivity, 0), pct(specificity, 0)), What = paste(what, "shared")) |>
+  select(What, Module = module, version, cell) |>
+  pivot_wider(names_from = version, values_from = cell) |>
+  rename(`Version 1` = v1, `Version 2` = v2, `Version 3` = v3)
+```
+
+open_practices and ODDPub give the same answers in versions 1 and 2, which read the same text. From the XML, open_practices agrees with Cooper's coding of code sharing in `r pct(o$open_practices$accuracy[o$open_practices$version == "v3" & o$open_practices$what == "code" & o$open_practices$module == "open_practices"])` of papers, against `r pct(o$open_practices$accuracy[o$open_practices$version == "v2" & o$open_practices$what == "code" & o$open_practices$module == "open_practices"])` from the PDF. Its sensitivity for code fell, so from the XML it misses more code that Cooper et al. found shared. I did not trace why. The other three numbers change by about one percentage point. Almost every paper Cooper et al. coded here shared data or code, so specificity rests on very few papers.
+
+# What changed, and why
+
+Each answer that changed between two versions was classified by what differs in the two result files. In each version, the classification looks at the repositories behind the answer. If a repository is missing in one version, it records why: the ownership judgement set it aside, it was found but could not be listed, or it was not found at all. If the repositories are the same, it records what else changed. For changes from version 2 to 3, it also records whether a newly found address is whole, split or missing in the PDF text. The full table is `changes` in `data/version_comparison.rds`.
+
+```{r}
+#| label: tbl-changes
+#| tbl-cap: "Changed answers per question, by what changed and in which direction relative to Cooper et al. Gained: a repository is found that the earlier version did not have; lost: the reverse; same repositories: the answer changed with the same repositories."
+ch |>
+  mutate(Question = labels[question], What = paste0(class, ifelse(class == "same repositories", "", paste0(": ", sub(" in v[12].*$", "", reason_group))))) |>
+  count(Question, pair, What, direction) |>
+  pivot_wider(names_from = direction, values_from = n, values_fill = 0) |>
+  arrange(Question, pair, What) |>
+  rename(Versions = pair)
+```
+
+## Version 1 to 2: more repositories found
+
+```{r}
+#| label: tbl-gained-platforms
+#| tbl-cap: "The platforms of the repositories version 2 found and version 1 did not, for the data availability answers that changed from no to yes."
+ch |>
+  filter(question == "data_availability", pair == "v1>v2", class == "gained") |>
+  mutate(Platform = sub("^gained: ([^(]+) [(].*$", "\\1", sub(";.*$", "", cause))) |>
+  count(Platform, direction) |>
+  pivot_wider(names_from = direction, values_from = n, values_fill = 0) |>
+  arrange(desc(rowSums(across(where(is.numeric)))))
+```
+
+Among the deposits that version 2 found and version 1 did not:
+
+- **Hosts where version 1 listed nothing:**
+  - DataONE deposits (`10.18739/...`, 10.1111/1365-2745.13882);
+  - DSpace and CKAN data stores: Manaaki Whenua's `datastore.landcareresearch.co.nz` (10.1111/1365-2664.13771, 10.1002/pan3.10196), EnviDat (10.1111/1365-2664.14063), the Senckenberg data portal (10.1111/1365-2435.13255), Stirling's DataSTORRE (10.1111/1365-2664.13035), Glasgow's research data repository (10.1002/2688-8319.12159);
+  - Dataverse and DANS (10.1111/1365-2435.13360, 10.1111/1365-2435.14477).
+- **Addresses cut off in the text.** In 10.1111/1365-2745.13288 the data statement gives "dryad.3cq612" for `dryad.3cq6127`. Neither version could find the short address. Version 2 took the whole address from the reference list.
+
+metacheck's change log describes the lookup of DSpace and Dataverse installations through the handle system, naming Stirling's DataSTORRE and DataverseNL. I did not check every host against it.
+
+Version 2 also moved away from Cooper's coding in some papers. The main reason was the ownership judgement, next.
+
+## The ownership judgement (versions 2 and 3) {#sec-ownership}
+
+From version 2 on, repo_check judges for each repository whether it is the paper's own (`own_this`), an earlier deposit of the authors (`own_earlier_data`, `own_earlier_code`), someone else's (`others_data`, `others_code`), or not a deposit of data or code (`not_data`). data_check and code_check then set aside all but the paper's own. The ownership table of version 2 has `r num(o$ownership$rows[o$ownership$version == "v2"])` repositories, `r num(o$ownership$own[o$ownership$version == "v2"])` of them judged the paper's own. In version 3 the numbers are `r num(o$ownership$rows[o$ownership$version == "v3"])` and `r num(o$ownership$own[o$ownership$version == "v3"])`.
+
+```{r}
+#| label: own-review
+rv <- o$ownership_review
+rvB <- rv[rv$group == "B", ]
+b_not <- rvB[rvB$judged == "not own", ]; b_own <- rvB[rvB$judged == "own", ]
+n_v <- function(x, v) sum(x$verdict %in% v)
+lk <- o$ownership_link
+lk_n <- function(q, p, cls, dir, j) sum(lk$question == q & lk$pair == p & lk$class == cls & lk$direction %in% dir & lk$judgements %in% j)
+```
+
+### How the judgements were checked
+
+I checked `r nrow(rv)` judgements by hand, in two groups:
+
+- **Group A: every judgement behind a changed answer** (`r sum(rv$group == "A")` judgements). These are all repositories with files, in versions 2 and 3, of the papers whose answer compared with Cooper et al. changed because a repository was set aside or newly found.
+- **Group B: an estimate of how good version 3's judgements are in general** (`r nrow(rvB)` judgements). It holds all `r nrow(b_not)` judgements in version 3, outside group A, that a repository with files is not the paper's own. It also holds a random `r nrow(b_own)` of the 1,914 judgements that it is the paper's own.
+
+For each judgement I read three things:
+
+- the sentence that names the repository;
+- the deposit's own record: its title, creators, date, and the articles it is linked to (`related` in repo_check's `repo_metadata`);
+- the paper's title and authors.
+
+The verdicts are in `data/review/ownership_review_data.csv`, written by `code/ownership_review.R`:
+
+- **right:** the kind given is right;
+- **partly:** the decision to keep or set aside the repository is right, but the kind is not. Example: a co-author's earlier tool called "a tool by others".
+- **wrong:** the decision is wrong;
+- **unclear:** I could not tell. These have no sentence and no record, mostly because they come from the reference list.
+
+```{r}
+#| label: tbl-own-review
+#| tbl-cap: "Verdicts on the ownership judgements checked by hand."
+rv |>
+  mutate(Group = ifelse(group == "A", "A: behind a changed answer", "B: version 3, in general"),
+         Judged = ifelse(judged == "own", "the paper's own", "not the paper's own")) |>
+  count(Group, Version = version, Judged, verdict) |>
+  pivot_wider(names_from = verdict, values_from = n, values_fill = 0) |>
+  select(Group, Version, Judged, any_of(c("right", "partly", "wrong", "unclear")))
+```
+
+### How often the judgements are right
+
+In version 3, judgements that a repository is the paper's own are almost always right: `r n_v(b_own, "right")` of the `r nrow(b_own)` sampled. Judgements that it is not are right less often. Of `r nrow(b_not)`:
+
+- `r n_v(b_not, "right")` are right;
+- `r n_v(b_not, "partly")` have the right decision but the wrong kind;
+- `r n_v(b_not, "wrong")` are wrong;
+- `r n_v(b_not, "unclear")` are unclear.
+
+So the decision to set a repository aside is right for `r n_v(b_not, c("right", "partly"))` of `r nrow(b_not)`. How good a judgement is depends on its kind:
+
+```{r}
+#| label: tbl-own-kind
+#| tbl-cap: "Group B, version 3: verdicts by the kind of judgement."
+rvB |>
+  count(Kind = ownership, verdict) |>
+  pivot_wider(names_from = verdict, values_from = n, values_fill = 0) |>
+  select(Kind, any_of(c("right", "partly", "wrong", "unclear")))
+```
+
+**Earlier deposits of the authors are judged right.** A first reading of the data statements suggested that ownership often set aside the paper's own deposit. The deposits' records show the opposite. In the BES journals, authors often cite data they deposited with an earlier article, in the same form as new data. The deposit's record names that earlier article.
+
+| Paper | Data statement | The deposit's record |
+|---|---|---|
+| 10.1111/1365-2664.13385 | Data available via the Dryad Digital Repository https://doi.org/10.5061/dryad.11rf64v (Parsons et al., 2018a). | data of the authors' earlier eLife article (10.7554/eLife.38012) |
+| 10.1111/1365-2664.13419 | Data available via the Dryad Digital Repository https://doi.org/10.5061/dryad.fg8kq66 (Frishkoff & Karp, 2019). | data of an earlier article by two of the authors (10.1002/eap.1910) |
+| 10.1111/1365-2656.13543 | All data are publicly available in the Dryad Digital Repository ... dryad.8pk0p2nhw (Weeks et al., 2020b). | data of the authors' earlier Ecology Letters article (10.1111/ele.13434) |
+| 10.1111/1365-2664.14001 | Data available from the Dryad Digital Repository https://doi.org/10.25338/B8DW6F (Michaels, 2020). | data of the first author's earlier Ecology article (10.1002/ecy.3295) |
+| 10.1111/2041-210X.12777 | Data underlying Fig. 1 are available on the Dryad Digital Repository https://doi.org/10.5061/dryad.rp3pc (Anderson, Lee & Mitchell-Olds 2014b). | data of an earlier Evolution article by the last author (10.1111/evo.12259) |
+
+In two papers the data statement gives the DOI of another paper's deposit, and the judgement "another paper's, by others" is right:
+
+- **10.1111/1365-2656.13995** (heat tolerance in an insect) gives the DOI of a dataset on palm civets, the data of 10.1111/1365-2656.13663.
+- **10.1111/2041-210X.13030** gives the DOI of a deposit by Ergon et al. for 10.1111/2041-210X.12133. Its own deposit appears only in its reference list.
+
+**Repositories set aside although they are the paper's own.** This is the most common error, in four forms:
+
+- **The paper's own data or code judged `not_data`.** This happened to `r sum(rvB$ownership == "not_data" & rvB$verdict == "wrong")` of the `r sum(rvB$ownership == "not_data")` `not_data` judgements in group B. Examples: Figshare datasets of the first author (10.1111/1365-2435.14083), a Zenodo record titled "Data availability: Assessing the camera trap methodologies ..." (10.1111/1365-2664.13913), and the paper's code on Zenodo (10.1111/1365-2435.14422, 10.1111/1365-2664.13580). The reason given is "a publication in a repository (its record says so), without data or code files", yet these deposits are listed with their files.
+- **The paper's own code on Zenodo or GitHub judged someone else's.** Examples:
+  - 10.1111/1365-2664.14013: "All analyses ... can be fully reproduced from an online repository", by first author Hertzog;
+  - 10.1111/2041-210X.13553: the paper's own test, by first author Mikami;
+  - 10.1111/1365-2664.13365: co-author Fu's code;
+  - 10.1111/2041-210X.13798: the logger's hardware and software design.
+- **The release of a package that the paper presents, judged an earlier deposit.** Examples: lorelogram (10.1111/2041-210X.13308), and the SAFE website code (10.1111/2041-210X.13438). In version 2 this also happened to the releases of EvoPhylo, GIFT and glads; version 3 judges those right.
+- **The paper's own data judged an earlier deposit:** "Data reported in the manuscript are available ... (Lu, Wenglein, et al., 2024)" (10.1111/1365-2435.14696).
+
+**Repositories kept as the paper's own although they are not.** This error is mostly new in version 3. Four of the nine cases found come from the reference list, where there is no sentence to judge:
+
+- tools by other authors: corrplot (10.1111/1365-2656.13512), P. Jordano's `effectiveness_pckg` (10.1111/1365-2435.14697, 10.1111/1365-2656.13005), K. Middleton's `kmmisc` (10.1111/1365-2435.13353);
+- databases by others: BioShifts (10.1111/1365-2656.14132), the PREDICTS database (10.1111/1365-2664.14695, also in version 2);
+- earlier tools of the authors: Natural England's seabird PVA tool (10.1111/1365-2664.14750), and code that accompanies an earlier paper (10.1111/2041-210X.13397).
+
+**The kind is wrong, but the decision right.** Co-authors' tools are called tools by others:
+
+- biomonitoR, by co-author Laini (10.1111/1365-2664.13795);
+- minotaur, described by co-author Verity (10.1111/2041-210X.12774).
+
+Data deposited by others for another paper is called an earlier deposit of the authors (Tuck et al., in 10.1111/1365-2656.13009).
+
+### What this means for the comparison with Cooper et al.
+
+```{r}
+#| label: tbl-own-link
+#| tbl-cap: "Answers that changed because a repository was set aside (lost) or newly kept (gained), by direction and by whether the ownership judgements behind them are right (group A)."
+lk |>
+  mutate(Question = labels[question], judgements = coalesce(judgements, "not checked")) |>
+  count(Question, Versions = pair, Change = class, direction, judgements) |>
+  pivot_wider(names_from = judgements, values_from = n, values_fill = 0) |>
+  arrange(Question, Versions, Change, direction)
+```
+
+- **Data availability.** From version 1 to 2, `r cnt("data_availability", "v1>v2", "now disagrees with Cooper", "lost")` answers moved away from Cooper's coding because a repository was set aside. For `r lk_n("data_availability", "v1>v2", "lost", "now disagrees with Cooper", c("judgements right", "a judgement wrong", "unclear"))` of them the judgements were checked, and in `r lk_n("data_availability", "v1>v2", "lost", "now disagrees with Cooper", "judgements right")` they are right. The deposits are tools by other authors that the paper used, or data the authors deposited with an earlier article. Cooper et al. counted both as the paper's data. So this loss comes from the rule that only the paper's own deposits count, not from wrong judgements.
+
+  For the question "are the data available?", data the authors reused from their own earlier deposit are available. To answer that question, metacheck could count earlier deposits of the authors, and deposits named in the data availability statement, as the paper's data. The ownership judgement would then still separate tools and data of other researchers.
+- **Code archived.** Setting aside code by other authors fits Cooper's coding, which counts only the paper's own code. From version 2 to 3, `r lk_n("code_archived", "v2>v3", "gained", "now disagrees with Cooper", c("judgements right", "a judgement wrong", "unclear"))` code answers moved away from Cooper's coding because a repository was newly kept. All `r lk_n("code_archived", "v2>v3", "gained", "now disagrees with Cooper", "a judgement wrong")` rest on a wrong judgement: tools or data by others kept as the paper's own, three of them from the reference list.
+
+## Version 2 to 3: the XML
+
+From version 2 to 3, `r nrow(ch[ch$pair == "v2>v3", ])` answers changed, in `r length(unique(ch$paper_id[ch$pair == "v2>v3"]))` papers; `r length(o$download_for_run$removed_v2_v3)` of these are the download answers of @sec-download. Most of the others come from repositories version 3 found and version 2 did not.
+
+```{r}
+#| label: tbl-xml-gained
+#| tbl-cap: "Repositories found in version 3 and not in version 2, behind a changed answer: whether the address is in the PDF's running text (the reference list was not searched), and why version 2 did not have it."
+ch |>
+  filter(pair == "v2>v3", class == "gained") |>
+  mutate(`In the PDF text` = sub("^.*; ((whole|split|not) in the PDF text).*$", "\\1", cause),
+         `In version 2` = sub(" in v2.*$", "", reason)) |>
+  distinct(paper_id, `In the PDF text`, `In version 2`) |>
+  count(`In version 2`, `In the PDF text`)
+```
+
+To see why version 2 missed them, I compared the PDF text and the XML text of these papers:
+
+- **GROBID lost the sentence.**
+  - 10.1111/1365-2656.14134: the PDF text lacks the data statement ("Data available from the Dryad Digital Repository ... and Software available from Zenodo https://doi.org/10.5281/zenodo.11394735").
+  - 10.1111/1365-2656.12794: likewise. Its text is the PubMed Central author manuscript, as noted in the manuscript's verification.
+- **GROBID lost half of a sentence.** 10.1111/1365-2656.13431: "Data (http://doi.org/10.5281/zenodo.3565706, Brown et al., 2019) and R scripts (https://doi.org/10.5281/zenodo.4322799) used in this article are archived and openly available on Zenodo." The PDF text ends after the first address, so the code deposit was not found.
+- **The address is split in the PDF text.** Examples: 10.1111/2041-210X.12918 ("https://github.com/frmunoz/", where the XML has `.../frmunoz/ecolottery/tree/master/pkg`), 10.1111/1365-2656.13512, 10.1111/2041-210X.13350 and 10.1111/2041-210X.14314.
+- **The address is in a reference.** The XML gives each reference's address as a link, where GROBID often gives it broken or not at all. Example: 10.1111/1365-2435.14697.
+- **A different ownership judgement.** Some repositories set aside in version 2 count as the paper's own in version 3: 10.1111/1365-2745.14366, 10.1111/2041-210X.13103 and 10.1111/2041-210X.13541. All three now agree with Cooper et al. where a comparison exists.
+
+Some version 3 changes moved away from Cooper's coding:
+
+- **Tools by others, from the reference list, judged the paper's own.** 10.1111/1365-2656.13512 (corrplot) and 10.1111/1365-2656.14132 (a Figshare deposit of other authors), with the reason "the paper says it was made for this study". The same happens to ENMTools in 10.1111/1365-2745.14340 and to two Zenodo records in 10.1111/2041-210X.14327. For 10.1111/1365-2435.13353, version 3 judges code that the paper adapted from K. Middleton's `kmmisc` the paper's own, with a sentence about building a phylogeny as its evidence. This looks like a fault in how version 3 links a repository to its sentence.
+- **The paper's own repository set aside.** 10.1111/2041-210X.13798 shares its logger's hardware and software design ("The hardware and software designs are provided to encourage the open-source development of the logger ...: https://github.com/trichl/WildFiOpenSource"), and version 3 judged it someone else's.
+
+Version 3 also lists the supplementary files Wiley hosts with each article: `r num(o$supplement$files)` files in `r num(o$supplement$papers)` papers, in repo_check's table `supplement_files`. They are not counted as repositories, so they do not change the answers above. Cooper et al. counted supporting information only when it held the data, so these files could answer some questions where no repository exists. That is not used here.
+
+## Data downloads: a difference of the run, not of metacheck {#sec-download}
+
+In version 2, reproducibility_check ran after data_check and code_check. The option `metacheck.download_for_run` therefore made data_check also download every file the code might need. The pipeline counts a paper's data as downloadable when a file classified as data was downloaded and read. So version 2 counted files that data_check would not have downloaded for itself:
+
+- MATLAB files (`.mat`);
+- grids (`.asc`);
+- shapefile parts;
+- `.rar` archives;
+- FASTA files.
+
+```{r}
+#| label: tbl-download-ext
+#| tbl-cap: "The extensions of the downloaded data files, in version 2, of the papers that lost their download answer in version 3."
+data.frame(Extension = names(o$download_for_run$extensions_v2), Files = as.integer(o$download_for_run$extensions_v2))
+```
+
+`r length(o$download_for_run$added_v1_v2)` papers gained a download answer from version 1 to 2 with the same repositories. `r length(o$download_for_run$removed_v2_v3)` lost it again from version 2 to 3, and `r length(o$download_for_run$both)` are in both groups. Version 1 did not have this option, and in version 3 it was off, because reproducibility_check did not run. On these papers version 3 therefore behaves like version 1, and the extra answers of version 2 come from the code run.
+
+This explains why version 3 answers the download question for fewer papers (`r num(o$agreement$n[o$agreement$version == "v3" & o$agreement$question == "data_download"])` against `r num(o$agreement$n[o$agreement$version == "v2" & o$agreement$question == "data_download"])`). The agreement on the papers both versions answer hardly differs.
+
+A pre-existing oddity was also found here. data_check marks 3D-printing files (`.print`, `.stl`) and a `.rar` archive as usable tables (`tabular_usable`). So version 2 counted such a paper's data as downloadable and usable (10.1111/2041-210X.13806, 10.1111/1365-2656.14000).
+
+## Licence, README and code
+
+- **Licence.** The answer exists only when a data repository exists. So most changes are answers added or removed with the repositories above: added for newly found deposits, removed for set-aside ones. Version 2 changed only `r cnt("data_license", "v1>v2", class = "same repositories")` licence answers with the same repositories.
+- **README.** The changes follow the repositories as well. Version 2 gained a README with newly found deposits and lost it with set-aside ones. Version 3 gained more than it lost: `r cnt("any_readme", "v2>v3", "now agrees with Cooper")` changes moved toward Cooper's coding and `r cnt("any_readme", "v2>v3", "now disagrees with Cooper")` away.
+- **Code archived.** Here the ownership judgement helped somewhat. Setting aside code by others moved `r cnt("code_archived", "v1>v2", "now agrees with Cooper", "lost", "others_code")` papers toward Cooper's coding and `r cnt("code_archived", "v1>v2", "now disagrees with Cooper", "lost", "others_code")` away. Setting aside earlier deposits of the authors, and data by others, moved `r cnt("code_archived", "v1>v2", "now agrees with Cooper", "lost") - cnt("code_archived", "v1>v2", "now agrees with Cooper", "lost", "others_code")` toward and `r cnt("code_archived", "v1>v2", "now disagrees with Cooper", "lost") - cnt("code_archived", "v1>v2", "now disagrees with Cooper", "lost", "others_code")` away. Cooper et al. counted code as archived only when it was the paper's own, so setting aside others' code fits their coding, while setting aside the paper's own earlier deposits does not.
+
+## Memory {#sec-memory}
+
+In version 3, data_check ran out of memory twice on 10.1111/1365-2656.13345. That deposit holds 147 eBird tables (`.RData` files of up to 100 MB each), and data_check kept every table whole until it ended. The fix (`max_previews_size`, metacheck 0.5.1.3, uncommitted on `xml_in_modules`) keeps tables up to 1 GB in total and the first 1000 rows of the rest. In the rerun, `r nrow(o$partial)` tables were kept in part; data_check finished in about 30 minutes, and free memory stayed above 5 GB. The three papers that failed beside it in the first attempt succeeded in the second.
+
+## Other changes
+
+- **Files.** Versions 2 and 3 list about three times as many files as version 1 (`r num(o$runs$files[1])`, `r num(o$runs$files[2])` and `r num(o$runs$files[3])` files). Version 3 lists fewer code files than version 2 (`r num(o$runs$code_files[3])` against `r num(o$runs$code_files[2])`). I did not trace the causes of either difference.
+- **Errors.** No version has a module error in its final result file.
+- **One wrong PDF in the corpus.** Under 10.1111/2041-210X.13623 ("Understanding the reliability of citizen science observational data using item response models"), `data/bes.rds` holds the PDF of another article, "The forgotten fauna: Native vertebrate seed predators on islands", which it also holds under 10.1111/1365-2435.13629. So versions 1 and 2 checked this paper with the other article's text; the XML is the right article. A comparison of the titles of all 1861 papers in the two corpora found no other mismatch. The DOI check of `code/read_xml_corpus.R` did not catch it, because `data/bes.rds` stores the DOI from Cooper et al.'s list, not the one in the PDF.
+
+# The text modules
+
+```{r}
+#| label: tbl-text-counts
+#| tbl-cap: "Rows and papers in each text module's table, on the papers the three runs share."
+o$text_counts |>
+  mutate(cell = sprintf("%s rows, %s papers", num(rows), num(papers))) |>
+  select(Module = module, run, cell) |>
+  pivot_wider(names_from = run, values_from = cell)
+```
+
+```{r}
+#| label: tbl-text-summary
+#| tbl-cap: "The numeric and true-or-false columns of each module's summary table: the total over papers in each run, and the number of papers whose value changed."
+o$text_summary |>
+  transmute(Module = module, Column = column, October = num(October), PDF = num(PDF), XML = num(XML),
+            `Changed, October to PDF` = changed_october_pdf, `Changed, PDF to XML` = changed_pdf_xml)
+```
+
+There is no human coding of these modules on this corpus. What follows comes from reading changed papers and from metacheck's change log, not from agreement figures.
+
+## p values: stat_p_exact and stat_p_nonsig
+
+**October to 0.5.1.3, same PDF text.** stat_p_exact finds a few more p values. They are written in ways it did not read before: "pMCMC = 0.016", "p-values ≤ 0.05", "P < .001" in more forms (metacheck issues #507 and #642). It reports fewer as imprecise (`r num(o$text_summary$October[o$text_summary$column == "n_imprecise"])` in October, `r num(o$text_summary$PDF[o$text_summary$column == "n_imprecise"])` now). Since #604, p values in table notes, figure legends and stated thresholds ("p < 0.001***", "significant at p < 0.05") are not results, and are no longer reported. For single values the October file and the new one do not always agree on what counts as imprecise, and I could not trace every one. So I report the totals only.
+
+**PDF to XML.** From the XML, stat_p_exact finds about a fifth fewer p values. The cause is how each text holds tables and figure captions:
+
+```{r}
+#| label: tbl-p-sections
+#| tbl-cap: "p values found by stat_p_exact, by the part of the paper their sentence is in."
+o$p_by_section |>
+  pivot_wider(names_from = run, values_from = p_values, values_fill = 0) |>
+  arrange(desc(PDF)) |>
+  rename(`Part of the paper` = section_type)
+```
+
+```{r}
+#| label: tbl-p-sentence
+#| tbl-cap: "How many p values the sentences hold."
+o$p_largest_sentence |>
+  transmute(Run = run, Sentences = num(sentences), `Most p values in one sentence` = max_in_one_sentence,
+            `p values in sentences with 10 or more` = num(in_sentences_with_10_or_more))
+```
+
+GROBID reads a table into the running text, often as one long "sentence". In 10.1111/1365-2656.12846, one such sentence holds 78 p values, a table of hormone and protein comparisons. GROBID also gives figure captions as text of their own type. The XML keeps tables (`paper$table`) and figure captions (`paper$figure`) apart from the text, and the p-value modules search only the text. So from the XML they skip every p value in a table or a caption.
+
+This has two sides:
+
+- The table "sentences" of the PDF text are an unreliable source: values from different cells run together, which can give wrong p values.
+- But the p values in tables and captions are reported results, which a check of statistical reporting should see.
+
+To give the XML the same coverage, the p-value modules would also have to search the XML's table cells and captions. They are well structured there, which is better than GROBID's table text.
+
+The XML version also classifies sections differently. More sentences count as results, and fewer as introduction, methods and discussion, because the XML's section headings are used as they are. This does not change which p values are found.
+
+## stat_effect_size
+
+In October, stat_effect_size reported "No t-tests or F-tests were detected" for every paper. The cause was not established: the version and paper format of October are not recorded. Now it finds `r num(o$effect_size$tests)` tests in `r num(o$effect_size$papers)` papers from the PDF text, `r num(o$effect_size$with_effect_size)` of them with an effect size reported.
+
+Of 12 random tests, two are not tests:
+
+- "t = 462,...,466" is a range of time steps, in 10.1111/2041-210X.13241;
+- "t ≈ 0" is a parameter of a movement model, in 10.1111/2041-210X.13681.
+
+Several others are t values of regression coefficients, for which a missing effect size means something else than for a comparison of two groups. In ecology, t values of regression coefficients are common, so the share of "tests without an effect size" says little on this corpus.
+
+## coi_check
+
+All `r o$text_summary$changed_october_pdf[o$text_summary$column == "coi_found"]` papers whose answer changed from October to 0.5.1.3 changed from no statement to a statement. In the six I read, the statement is under a heading GROBID wrote with spaced-out letters ("CO N FLI C T O F I NTE R E S T S TATE M E NT"), which October did not recognise. These are correct now.
+
+From the XML, `r o$text_summary$changed_pdf_xml[o$text_summary$column == "coi_found"]` more papers have a statement, and none lost one. In three of the four I read, the XML also declares the statement as a conflict-of-interest section; in the fourth, the text search found it in the XML's text.
+
+## funding_check
+
+From the XML, funding_check finds funding in `r num(o$text_summary$XML[o$text_summary$column == "funding_found"])` papers against `r num(o$text_summary$PDF[o$text_summary$column == "funding_found"])` from the PDF. Nearly all the extra papers come from the funders Wiley declares in the XML's metadata, with their Funder Registry identifiers:
+
+```{r}
+#| label: tbl-funding
+#| tbl-cap: "Where funding_check found the funding, from the XML."
+o$funding_source |> rename(Source = source, Papers = Freq)
+```
+
+Some of these papers have a funding sentence in the PDF text that the text search missed, such as 10.1111/1365-2664.13709 ("The Taskforce for Applied Research (SIA) part of the Netherlands Organisation for Scientific Research (NWO) provided funding ..."). Others have none, and the funders are only in Wiley's metadata. So the XML is a clear improvement here.
+
+Two papers lost their funding answer:
+
+- **10.1111/1365-2745.13203.** The PDF answer came from an acknowledgement of help ("Thank you to Keir Wefferling and Laura Lagomarsino for discussions ..."), which is not funding. So the loss is a correction.
+- **10.1002/pan3.10307.** This is a real loss. The raw XML holds the acknowledgements, with the National Science Foundation awards, but no part of the paper that `read()` made contains them. Of 60 sampled XML files, 58 have an acknowledgements section, and in all 58 it reached the text, so this is rare. The cause was not established.
+
+## ethics_check
+
+ethics_check was rewritten in metacheck 0.4.4.37. It now decides from where a paper's data came from whether an ethics statement is needed (`data_source`). The rule was built and tested on psychology and medical preprints.
+
+```{r}
+#| label: tbl-ethics
+#| tbl-cap: "Whether an ethics statement is needed (needs_ethics), October against 0.5.1.3 on the PDF text. NA: the module could not tell."
+o$ethics$october_pdf |> pivot_wider(names_from = PDF, values_from = Freq, values_fill = 0, names_prefix = "PDF: ")
+```
+
+On this corpus it judges many papers wrongly as needing a statement. I read six of the papers that needed none in October and now need one without having it. In all six the reason given does not hold:
+
+| Paper | Sentence | Read as |
+|---|---|---|
+| 10.1111/1365-2745.13009 | "In total, we surveyed 59 transects, mapping over 700 plant populations ..." | interviews or focus groups |
+| 10.1002/2688-8319.12307 | "We surveyed pollinators and flowering plants at 15 solar parks across England ..." | interviews or focus groups |
+| 10.1111/1365-2435.14353 | A simulation in which pollinators visit plants | what participants did |
+| 10.1111/1365-2435.14543 | A reanalysis of published abundance trends | existing data from an unclear source |
+| 10.1111/1365-2745.13203 | A survey of previously published datasets | existing data from an unclear source |
+| 10.1111/1365-2435.14250 | A table of fruit flies by species, sex and mass | a sample description |
+
+Field work with animals can need ethics approval, and some of these papers may; but a plant survey or a simulation does not. In total, `r num(o$ethics$newly_needed_without_statement)` papers that needed no statement in October now need one they do not have. ethics_check needs signs from ecology before its judgements can be used on this corpus. Examples: animal handling, permits and licences, and protected species.
+
+## power
+
+power first finds sentences about statistical power, then asks a language model what each reports. Papers with power sentences:
+
+- October: `r o$power$papers["October"]`;
+- PDF: `r o$power$papers["PDF"]`;
+- XML: `r o$power$papers["XML"]`.
+
+October and the PDF run share `r o$power$overlap_october_pdf` papers. October used Groq, the new runs gpt-oss on the SURF GPU, so the differences mix the module's changes with the model's.
+
+The labels differ most. October's model labelled many analyses a priori, post hoc or sensitivity analyses; gpt-oss labels most "unknown":
+
+```{r}
+#| label: tbl-power
+#| tbl-cap: "The type of power analysis the language model gave each sentence."
+o$power$type |> pivot_wider(names_from = run, values_from = Freq, values_fill = 0) |> rename(Type = power_type)
+```
+
+Some papers only October found mention power without a power analysis, for example "our power to test leaf trait effects ... was low" (10.1111/1365-2745.13467). Without a human coding I cannot say which run is closer to the truth. In both new runs the language model's answer could not be read for a few sentences: 2 of 425 sentences from the PDF, 1 of 432 from the XML.
+
+## stat_p_nonsig and prereg_check
+
+stat_p_nonsig follows stat_p_exact: fewer non-significant p values from the XML, for the same reason (tables and captions). Since #604 it also no longer lists p values in table notes and legends ("† p < .10"). prereg_check finds a preregistration in 1 paper in October and 2 now; BES papers rarely link one.
+
+# Overall
+
+For the archiving questions, each version agrees more often with Cooper et al.:
+
+- **Version 2's gains** come from deposits on hosts where version 1 listed nothing, and from addresses cut off in the text that it completed from the reference list.
+- **Version 3's gains** come from the XML, which gives text that GROBID lost.
+
+The main loss comes from the ownership judgement, but mostly not from wrong judgements. Its judgements that a deposit is an earlier one of the authors, or someone else's, are usually right. But data_check and code_check then count only the paper's own deposits, while Cooper et al. counted reused data as the paper's data. That costs more on data availability than it gains on code archived. Counting the authors' earlier deposits, and deposits named in the data availability statement, as the paper's data would probably improve the answers on data availability, and on the licence, download and README questions that depend on the same deposits. I did not test this. The judgements themselves go wrong mainly for the paper's own Zenodo and Figshare records, and for repositories from the reference list.
+
+For the text modules, the XML is better for statements the publisher declares: funding and conflict of interest. It is worse for p values, until the modules search tables and figure captions. The rewritten ethics_check is worse on this corpus.
+
+**Faults to report to metacheck:**
+
+1. data_check and code_check count only deposits judged the paper's own, so data the authors reused from their own earlier deposit do not count as available (@sec-ownership);
+2. ownership judges the paper's own Zenodo and Figshare records "not data" (7 of the 8 such judgements checked) or someone else's;
+3. ownership keeps tools and databases by others from the reference list as the paper's own ("made for this study"), and links a repository to an unrelated sentence (10.1111/1365-2435.13353);
+3. the p-value modules do not search the XML's tables and figure captions;
+4. ethics_check reads ecological field surveys and simulations as research with participants;
+5. data_check marks `.print`, `.stl` and `.rar` files as usable tables;
+6. `read()` lost the acknowledgements of 10.1002/pan3.10307;
+7. stat_effect_size reads ranges and model parameters ("t = 462,...,466", "t ≈ 0") as t tests.
+
+# How to reproduce
+
+```
+Rscript code/read_xml_corpus.R --xml E:/bes_xml            # data/bes_xml.rds
+Rscript code/run_metacheck.R --corpus data/bes_xml.rds --repro false \
+  --out E:/bes_validation_run/full_xml_6518b67c --save data/metacheck_results_xml_6518b67c.rds \
+  --workers 3 --check-max-file-size 100
+Rscript code/run_text_modules.R                            # data/text_modules_*_0.5.1.3.rds
+Rscript code/compare_versions.R                            # data/version_comparison.rds
+quarto render documentation/version_comparison.qmd
+```
+
+The exact commands, with the metacheck libraries used, are in `E:/bes_validation_run/start_full_xml_6518b67c.sh`, `start_rerun_xml_0.5.1.3.sh` and `start_text_modules_0.5.1.3.sh`.

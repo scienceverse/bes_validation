@@ -12,3 +12,6 @@ data/bes.rds
 
 # Cooper et al.'s article, kept locally only
 documentation/cooper_original_paper.pdf
+
+# The same papers read from Wiley's XML (code/read_xml_corpus.R): never shared.
+data/bes_xml.rds
